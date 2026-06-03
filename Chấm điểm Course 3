@@ -16,14 +16,14 @@ box-sizing:border-box;
 }
 
 body{
-font-family:Segoe UI,Arial;
+font-family:Segoe UI,Arial,sans-serif;
 background:linear-gradient(135deg,#667eea,#764ba2);
-padding:25px;
 min-height:100vh;
+padding:25px;
 }
 
 .container{
-max-width:1500px;
+max-width:1600px;
 margin:auto;
 }
 
@@ -32,11 +32,12 @@ background:white;
 padding:30px;
 border-radius:20px;
 margin-bottom:20px;
-box-shadow:0 6px 20px rgba(0,0,0,.1);
+box-shadow:0 5px 20px rgba(0,0,0,.1);
 }
 
 .header h1{
-color:#333;
+font-size:32px;
+margin-bottom:10px;
 }
 
 .stats{
@@ -53,6 +54,11 @@ border-radius:15px;
 text-align:center;
 }
 
+.stat h2{
+color:#667eea;
+margin-bottom:10px;
+}
+
 .grid{
 display:grid;
 grid-template-columns:350px 1fr;
@@ -63,96 +69,203 @@ gap:20px;
 background:white;
 padding:25px;
 border-radius:20px;
+box-shadow:0 5px 20px rgba(0,0,0,.08);
 }
 
 .dropzone{
+
 border:3px dashed #667eea;
-padding:40px;
-border-radius:15px;
+
+border-radius:20px;
+
+padding:40px 20px;
+
+display:flex;
+
+flex-direction:column;
+
+align-items:center;
+
+justify-content:center;
+
 text-align:center;
+
 cursor:pointer;
+
 transition:.3s;
+
+min-height:220px;
+
+background:#fafbff;
+
 }
 
 .dropzone:hover{
-background:#f5f7ff;
+
+background:#f3f5ff;
+
+transform:translateY(-2px);
+
+}
+
+.dropzone.drag{
+
+background:#eef2ff;
+
+}
+
+.upload-icon{
+
+font-size:55px;
+
+margin-bottom:15px;
+
+}
+
+#fileLabel{
+
+font-size:26px;
+
+font-weight:700;
+
+margin-bottom:10px;
+
+word-break:break-word;
+
+}
+
+.upload-sub{
+
+color:#777;
+
 }
 
 button{
+
 width:100%;
-padding:12px;
+
+padding:14px;
+
 border:none;
-border-radius:10px;
+
+border-radius:12px;
+
 font-weight:bold;
+
+font-size:16px;
+
 cursor:pointer;
-margin-top:10px;
+
+margin-top:12px;
+
 }
 
 .primary{
+
 background:#667eea;
+
 color:white;
+
 }
 
 .success{
+
 background:#2ecc71;
+
 color:white;
+
 }
 
 .table-wrap{
+
 overflow:auto;
+
 max-height:700px;
+
 }
 
 table{
+
 width:100%;
+
 border-collapse:collapse;
+
 }
 
 th{
+
 background:#667eea;
+
 color:white;
+
 padding:12px;
+
 position:sticky;
+
 top:0;
+
 }
 
 td{
+
 padding:10px;
+
 text-align:center;
+
 border-bottom:1px solid #eee;
+
 }
 
 .badge{
-padding:4px 10px;
+
+padding:5px 12px;
+
 border-radius:20px;
+
 font-size:12px;
+
 }
 
 .ok{
+
 background:#d4edda;
+
 color:#1d6b2a;
+
 }
 
 .error{
+
 background:#ffd6d6;
+
 color:#b00020;
+
 }
 
 #loading{
+
 display:none;
+
 margin-top:15px;
+
 font-weight:bold;
+
 color:#667eea;
+
 }
 
 @media(max-width:1000px){
 
 .grid{
+
 grid-template-columns:1fr;
+
 }
 
 .stats{
+
 grid-template-columns:1fr 1fr;
+
 }
 
 }
@@ -169,7 +282,7 @@ grid-template-columns:1fr 1fr;
 
 <h1>📊 Hệ Thống Chấm Điểm</h1>
 
-<p>Upload 1 file chứa đáp án + dữ liệu sinh viên</p>
+<p>Upload 1 file duy nhất chứa đáp án + dữ liệu sinh viên</p>
 
 </div>
 
@@ -195,7 +308,7 @@ Mã đề
 
 <h2 id="avgScore">0</h2>
 
-TB điểm
+Điểm TB
 
 </div>
 
@@ -213,23 +326,31 @@ Lỗi
 
 <div class="card">
 
-<label class="dropzone" id="dropzone">
+<div class="dropzone" id="dropzone">
+
+<div class="upload-icon">📂</div>
 
 <div id="fileLabel">
 
-📂 Chọn file Excel hoặc kéo thả
+Chọn file Excel hoặc kéo thả
+
+</div>
+
+<div class="upload-sub">
+
+Hỗ trợ XLSX / XLS
 
 </div>
 
 <input
-hidden
 id="excelInput"
 type="file"
 accept=".xlsx,.xls"
+style="display:none"
 onchange="loadExcel(this)"
 >
 
-</label>
+</div>
 
 <div id="loading">
 
@@ -305,27 +426,31 @@ let results=[];
 const input=document.getElementById("excelInput");
 const dropzone=document.getElementById("dropzone");
 
-dropzone.onclick=()=>input.click();
+dropzone.onclick=()=>{
 
-dropzone.addEventListener("dragover",e=>{
+input.click();
+
+};
+
+dropzone.addEventListener("dragover",(e)=>{
 
 e.preventDefault();
 
-dropzone.style.opacity=.7;
+dropzone.classList.add("drag");
 
 });
 
 dropzone.addEventListener("dragleave",()=>{
 
-dropzone.style.opacity=1;
+dropzone.classList.remove("drag");
 
 });
 
-dropzone.addEventListener("drop",e=>{
+dropzone.addEventListener("drop",(e)=>{
 
 e.preventDefault();
 
-dropzone.style.opacity=1;
+dropzone.classList.remove("drag");
 
 input.files=e.dataTransfer.files;
 
@@ -335,11 +460,7 @@ loadExcel(input);
 
 function showMessage(msg){
 
-document.getElementById(
-
-"message"
-
-).innerHTML=msg;
+document.getElementById("message").innerHTML=msg;
 
 }
 
@@ -349,17 +470,9 @@ const file=input.files[0];
 
 if(!file)return;
 
-document.getElementById(
+document.getElementById("loading").style.display="block";
 
-"loading"
-
-).style.display="block";
-
-document.getElementById(
-
-"fileLabel"
-
-).innerHTML=
+document.getElementById("fileLabel").innerHTML=
 
 `📄 ${file.name}`;
 
@@ -371,11 +484,7 @@ answerKeys={};
 
 questionCols=[];
 
-document.getElementById(
-
-"tbody"
-
-).innerHTML='';
+document.getElementById("tbody").innerHTML='';
 
 const reader=new FileReader();
 
@@ -385,27 +494,15 @@ const workbook=
 
 XLSX.read(
 
-new Uint8Array(
+new Uint8Array(e.target.result),
 
-e.target.result
-
-),
-
-{
-
-type:"array"
-
-}
+{type:"array"}
 
 );
 
 const sheet=
 
-workbook.Sheets[
-
-workbook.SheetNames[0]
-
-];
+workbook.Sheets[workbook.SheetNames[0]];
 
 rawRows=
 
@@ -427,11 +524,7 @@ raw:false
 
 prepare();
 
-document.getElementById(
-
-"loading"
-
-).style.display="none";
+document.getElementById("loading").style.display="none";
 
 input.value='';
 
@@ -447,23 +540,11 @@ let headerRow=-1;
 
 for(let i=0;i<rawRows.length;i++){
 
-if(
+if(rawRows[i].some(
 
-rawRows[i].some(
+x=>String(x).trim().toUpperCase()==="SBD"
 
-x=>
-
-String(x)
-
-.trim()
-
-.toUpperCase()
-
-==="SBD"
-
-)
-
-){
+)){
 
 headerRow=i;
 
@@ -475,7 +556,7 @@ break;
 
 if(headerRow===-1){
 
-showMessage("❌ Không tìm thấy cột SBD");
+showMessage("❌ Không tìm thấy SBD");
 
 return;
 
@@ -483,9 +564,7 @@ return;
 
 const header=
 
-rawRows[headerRow]
-
-.map(
+rawRows[headerRow].map(
 
 x=>String(x).trim()
 
@@ -503,21 +582,19 @@ const codeIndex=
 
 header.findIndex(
 
-x=>
-
-x.includes("Mã")
+x=>x.includes("Mã")
 
 );
 
 header.forEach((col,index)=>{
 
-const n=parseInt(col);
+const num=parseInt(col);
 
-if(!isNaN(n)&&n>=1&&n<=55){
+if(!isNaN(num)&&num>=1&&num<=55){
 
 questionCols.push({
 
-question:n,
+question:num,
 
 col:index
 
@@ -533,27 +610,13 @@ questionCols.sort(
 
 );
 
-for(
-
-let i=1;
-
-i<headerRow;
-
-i++
-
-){
+for(let i=1;i<headerRow;i++){
 
 const row=rawRows[i];
 
 const code=
 
-String(
-
-row[codeIndex] ?? ''
-
-)
-
-.trim();
+String(row[codeIndex]??'').trim();
 
 if(!code)continue;
 
@@ -565,7 +628,7 @@ q=>
 
 String(
 
-row[q.col] ?? ''
+row[q.col]??''
 
 )
 
@@ -577,27 +640,13 @@ row[q.col] ?? ''
 
 }
 
-for(
-
-let i=headerRow+1;
-
-i<rawRows.length;
-
-i++
-
-){
+for(let i=headerRow+1;i<rawRows.length;i++){
 
 const row=rawRows[i];
 
 const sbd=
 
-String(
-
-row[sbdIndex] ?? ''
-
-)
-
-.trim();
+String(row[sbdIndex]??'').trim();
 
 if(!sbd)continue;
 
@@ -607,13 +656,7 @@ sbd,
 
 code:
 
-String(
-
-row[codeIndex] ?? ''
-
-)
-
-.trim(),
+String(row[codeIndex]??'').trim(),
 
 row
 
@@ -621,19 +664,9 @@ row
 
 }
 
-document.getElementById(
+document.getElementById("svCount").innerText=students.length;
 
-"svCount"
-
-).innerText=
-
-students.length;
-
-document.getElementById(
-
-"codeCount"
-
-).innerText=
+document.getElementById("codeCount").innerText=
 
 Object.keys(answerKeys).length;
 
@@ -653,9 +686,7 @@ let error=0;
 
 students.forEach(st=>{
 
-const key=
-
-answerKeys[st.code];
+const key=answerKeys[st.code];
 
 if(!key){
 
@@ -685,7 +716,7 @@ const ans=
 
 String(
 
-st.row[q.col] ?? ''
+st.row[q.col]??''
 
 )
 
@@ -737,13 +768,7 @@ status:"OK"
 
 });
 
-document.getElementById(
-
-"errorCount"
-
-).innerText=
-
-error;
+document.getElementById("errorCount").innerText=error;
 
 render();
 
@@ -751,13 +776,7 @@ render();
 
 function render(){
 
-const tbody=
-
-document.getElementById(
-
-"tbody"
-
-);
+const tbody=document.getElementById("tbody");
 
 tbody.innerHTML='';
 
@@ -799,24 +818,17 @@ ${r.status}
 
 function exportExcel(){
 
-const data=[
-
-[
+const data=[[
 "SBD",
 "Mã đề",
-
 "Reading",
 "Đúng Reading",
 "% Reading",
-
 "Listening",
 "Đúng Listening",
 "% Listening",
-
 "Status"
-]
-
-];
+]];
 
 results.forEach(r=>{
 
@@ -839,13 +851,9 @@ r.status
 
 });
 
-const ws=
+const ws=XLSX.utils.aoa_to_sheet(data);
 
-XLSX.utils.aoa_to_sheet(data);
-
-const wb=
-
-XLSX.utils.book_new();
+const wb=XLSX.utils.book_new();
 
 XLSX.utils.book_append_sheet(
 
